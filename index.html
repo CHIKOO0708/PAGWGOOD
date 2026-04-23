@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spacy Fruit - Tienda de Frutas Frescas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glow-color: rgba(0, 191, 255, 0.6);
+            --spacy-blue: #0066cc;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87ceeb, #ffffff);
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- LLUVIA DE FRUTAS --- */
+        .falling-fruit {
+            position: fixed;
+            top: -50px;
+            z-index: -1;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- HEADER ESTILO iOS (Cápsula Redonda) --- */
+        header {
+            position: fixed;
+            top: 20px; /* Separado del borde superior */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 800px;
+            z-index: 1000;
+        }
+
+        header nav {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px; /* Redondeado total estilo iOS */
+            padding: 10px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .logo { 
+            font-size: 20px; 
+            font-weight: bold; 
+            color: var(--spacy-blue); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        .logo img { height: 35px; border-radius: 50%; }
+
+        nav ul { list-style: none; display: flex; margin: 0; padding: 0; }
+        nav li { margin-left: 20px; }
+        nav a { 
+            text-decoration: none; 
+            color: #1a1a1a; 
+            font-weight: 600; 
+            font-size: 14px;
+            transition: 0.3s; 
+            padding: 8px 12px;
+            border-radius: 20px;
+        }
+        nav a:hover { background: rgba(255,255,255,0.3); color: var(--spacy-blue); }
+
+        /* --- HERO --- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 120px 20px 60px;
+            text-align: center;
+        }
+        .hero-content { 
+            max-width: 850px; 
+            z-index: 2; 
+            background: var(--glass-bg); 
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 40px; 
+            border-radius: 40px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .hero h1 {
+            font-size: 72px;
+            margin-bottom: 10px;
+            color: var(--spacy-blue);
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .hero-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .hero-gallery img {
+            width: 100%; height: 160px; object-fit: cover; border-radius: 20px; border: 2px solid white;
+        }
+
+        /* --- PRODUCTOS --- */
+        .bestsellers { padding: 80px 20px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; }
+        .products { display: flex; justify-content: center; flex-wrap: wrap; gap: 30px; }
+        
+        .product-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2); 
+            padding: 25px 20px;
+            width: 260px; height: 420px; transition: all 0.5s ease;
+            cursor: pointer; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+        }
+
+        .product-card:hover { box-shadow: 0 0 25px var(--glow-color); transform: translateY(-10px); }
+
+        .card-header h3 { margin: 0; color: var(--spacy-blue); font-size: 24px; }
+        .price { font-size: 22px; font-weight: bold; color: #ff6600; margin: 5px 0; }
+
+        .card-body { display: flex; flex-direction: row; align-items: center; width: 100%; height: 100%; transition: 0.5s ease; }
+        .image-container { width: 100%; height: 220px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .product-card img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .description-container { width: 0; opacity: 0; visibility: hidden; transition: 0.3s ease, width 0.5s ease; overflow: hidden; }
+        .description { font-size: 15px; color: #222; min-width: 260px; padding-left: 20px; font-weight: 500; }
+
+        .product-card.expanded { width: 580px; box-shadow: 0 0 40px var(--glow-color); }
+        .product-card.expanded .image-container { width: 240px; }
+        .product-card.expanded .description-container { width: 300px; opacity: 1; visibility: visible; }
+
+        /* --- CONTACTO --- */
+        .contact-section { padding: 100px 20px; display: flex; justify-content: center; z-index: 2; position: relative; }
+        .glass-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            width: 100%; max-width: 550px;
+            text-align: center;
+        }
+        .glass-container input, .glass-container textarea {
+            width: 100%; padding: 15px; margin: 12px 0; border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        .btn-send {
+            background: var(--spacy-blue); color: white; border: none; padding: 18px 45px;
+            border-radius: 50px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .btn-send:hover { transform: scale(1.05); box-shadow: 0 0 25px var(--glow-color); }
+
+        /* --- UBICACIÓN --- */
+        .location-section {
+            padding: 60px 20px; max-width: 1100px; margin: 0 auto 80px; text-align: center;
+            background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 40px; border: 1px solid var(--glass-border);
+        }
+        .map-container { width: 100%; height: 450px; border-radius: 30px; overflow: hidden; margin-top: 25px; border: 6px solid white; }
+
+        footer { background: var(--spacy-blue); color: white; text-align: center; padding: 30px; position: relative; z-index: 5; }
+
+        @media (max-width: 768px) {
+            header { top: 10px; width: 95%; }
+            nav ul { display: none; } /* En móvil se simplifica para mantener el look iOS */
+            .hero h1 { font-size: 48px; }
+            .product-card.expanded { width: 90vw; }
+            .hero-gallery { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <img src="NBN.png" alt="Logo NBN">
+                <span>Spacy Fruit</span>
+            </div>
+            <ul>
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#frutas">Productos</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li><a href="#ubicacion">Mapa</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Spacy Fruit Zone</h1>
+            <p style="font-size: 1.2rem; font-weight: 500;">"Somos un emprendimiento que redefine la frescura. Nuestra especialidad es transformar la fruta en una experiencia exótica y revolucionaria."</p>
+            <div class="hero-gallery">
+                <img src="MOD1.jpeg" alt="Fruta 1">
+                <img src="MOD2.jpeg" alt="Fruta 2">
+                <img src="MOD3.jpeg" alt="Fruta 3">
+                <img src="MOD4.jpeg" alt="Fruta 4">
+            </div>
+        </div>
+    </section>
+
+    <section id="frutas" class="bestsellers">
+        <h2 style="text-align: center; color: var(--spacy-blue); font-size: 42px; margin-bottom: 50px; font-family: 'Dancing Script', cursive;">Menú Intergaláctico</h2>
+        <div class="products">
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Vaso Clásico</h3>
+                    <div class="price">$1.00 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container"><img src="XXS.png" alt="Vaso Clásico"></div>
+                    <div class="description-container">
+                        <p class="description">Fruta fresca de temporada con chamoy, limón, chile Tajín y un toque especial de la casa.</p>
+                    </div>
+                </div>
+            </div> 
+
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Pepino Preparado</h3>
+                    <div class="price">$1.50 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container"><img src="ADADA.png" alt="Pepino Preparado"></div>
+                    <div class="description-container">
+                        <p class="description">Pepino crujiente relleno, bañado en chamoy y coronado con Takis para ese toque picosito.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="card-header">
+                    <h3>Vaso Mixto Spacy</h3>
+                    <div class="price">$2.00 USD</div>
+                </div>
+                <div class="card-body">
+                    <div class="image-container"><img src="HAHAHA.png" alt="Vaso Mixto"></div>
+                    <div class="description-container">
+                        <p class="description">Nuestra estrella espacial: Frutas mixtas, bazukazo, gomitas, Tajín y una explosión de sabor.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="contact-section">
+        <div class="glass-container">
+            <h2 style="font-family: 'Dancing Script', cursive; font-size: 42px; color: var(--spacy-blue);">Contactanos</h2>
+            <form class="contact-form">
+                <input type="text" placeholder="Tu Nombre Galáctico" required>
+                <input type="email" placeholder="Correo Electrónico" required>
+                <textarea rows="4" placeholder="¿Cuál es tu antojo de hoy?" required></textarea>
+                <button type="submit" class="btn-send">Enviar al Espacio</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="ubicacion" class="location-section">
+        <h2 style="color: var(--spacy-blue); font-size: 36px; font-family: 'Dancing Script', cursive;">Nuesstra ubicación</h2>
+        <p style="font-weight: 500;">📍 Plaza Pública Teodoro Alvarenga (La Ceiba), Santo Tomás, San Salvador.</p>
+        <div class="map-container">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d969.2198424269986!2d-89.13386193046039!3d13.643273299337583!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTPCsDM4JzM1LjgiTiA4OcKwMDgnMDAuNiJX!5e0!3m2!1ses-419!2ssv!4v1714100000000!5m2!1ses-419!2ssv" 
+                width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
+            </iframe>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Spacy Fruit. Transformando la frescura en una experiencia revolucionaria.</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.product-card').forEach(c => {
+                    if(c !== card) c.classList.remove('expanded');
+                });
+                card.classList.toggle('expanded');
+            });
+        });
+
+        const fruits = ['🍓', '🍎', '🍉', '🍍', '🥭', '🍋'];
+        function createFruit() {
+            const fruit = document.createElement('div');
+            fruit.classList.add('falling-fruit');
+            fruit.innerText = fruits[Math.floor(Math.random() * fruits.length)];
+            fruit.style.left = Math.random() * 100 + "vw";
+            fruit.style.fontSize = Math.random() * 20 + 20 + "px";
+            const duration = Math.random() * 5 + 5;
+            fruit.style.animationDuration = duration + "s";
+            document.body.appendChild(fruit);
+            setTimeout(() => { fruit.remove(); }, duration * 1000);
+        }
+        setInterval(createFruit, 400);
+    </script>
+</body>
+</html>
